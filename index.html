@@ -2,7 +2,7 @@
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Ders Defteri</title>
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ders Defteri"><meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/favicon.png">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="icon" href="./favicon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: quiet, Apple-like utility; nothing on screen that isn't needed
@@ -87,7 +87,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 
 .wrap{padding-left:max(4vw,16px,env(safe-area-inset-left));padding-right:max(4vw,16px,env(safe-area-inset-right));padding-top:max(28px,env(safe-area-inset-top))}
 </style></head><body><div id="app"><div class="spin" aria-label="Yükleniyor"></div></div>
-<script src="/supabase.min.js"></script>
+<script src="./supabase.min.js"></script>
 <script>
 {
 const SB_URL='https://dwgfkfejfqlmvsesjwmu.supabase.co';
@@ -168,11 +168,11 @@ function exportJSON(){if(!S)return;const b=new Blob([JSON.stringify(S,null,1)],{
 /* ---------- login / import screens ---------- */
 function renderOther(){
   if(screen==='loading'){app.innerHTML='<div class="spin" aria-label="Yükleniyor"></div>';return}
-  if(screen==='login'){app.innerHTML=`<div class="wrap auth"><img class="logo" src="/apple-touch-icon.png" alt=""><h1>Ders Defteri</h1><p class="sub">Devam etmek için giriş yap</p>
+  if(screen==='login'){app.innerHTML=`<div class="wrap auth"><img class="logo" src="./apple-touch-icon.png" alt=""><h1>Ders Defteri</h1><p class="sub">Devam etmek için giriş yap</p>
     <form id="login"><div class="grp"><div class="it"><input name="email" type="email" autocomplete="username" placeholder="E-posta" aria-label="E-posta" required></div><div class="it"><input name="pw" type="password" autocomplete="current-password" placeholder="Şifre" aria-label="Şifre" required></div></div>
     ${authErr?`<p class="err" role="alert">${esc(authErr)}</p>`:''}<button class="big" type="submit" ${busy?'disabled':''}>${busy?'Giriş yapılıyor…':'Giriş yap'}</button></form></div>`;
     const n=$('#login input');if(n)n.focus();return}
-  if(screen==='import'){app.innerHTML=`<div class="wrap auth"><img class="logo" src="/apple-touch-icon.png" alt=""><h1>Hoş geldin</h1><p class="sub">Defterin henüz boş. Eski verilerini aktarabilir ya da boş başlayabilirsin.</p>
+  if(screen==='import'){app.innerHTML=`<div class="wrap auth"><img class="logo" src="./apple-touch-icon.png" alt=""><h1>Hoş geldin</h1><p class="sub">Defterin henüz boş. Eski verilerini aktarabilir ya da boş başlayabilirsin.</p>
     <div class="choice"><label class="big filebtn" style="display:grid;place-items:center">Yedek dosyasını seç (.json)<input type="file" id="imp" accept=".json,application/json"></label>
     <button class="ghost" data-act="fresh">Boş defterle başla</button></div>${authErr?`<p class="err" role="alert" style="margin-top:12px">${esc(authErr)}</p>`:''}
     <p class="foot"><button class="lnk fl" data-act="logout">Çıkış yap</button></p></div>`;return}
