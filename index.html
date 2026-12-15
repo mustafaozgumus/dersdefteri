@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Ders Defteri</title>
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ders Defteri"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, Apple-like utility; nothing on screen that isn't needed
+   IDEA: an iOS grouped list — the teacher's week as clean rows, payments as 4-dot packages
+   PICTURE: the payments card with package dots, and the lesson list by month
+   COLOUR and TYPE: system greys, one blue accent, orange only when a package is due; SF Pro / Inter
+   LAYOUT: large title, segmented group switch, summary, payments, lessons; sheets for editing */
+:root{color-scheme:light dark;--bg:light-dark(#f5f5f7,#000);--card:light-dark(#fff,#1c1c1e);--fill:light-dark(#f2f2f7,#2c2c2e);--sep:light-dark(rgba(60,60,67,.13),rgba(84,84,88,.55));--ink:light-dark(#1d1d1f,#f5f5f7);--mute:light-dark(#6e6e73,#98989d);--blue:light-dark(#0071e3,#0a84ff);--green:light-dark(#248a3d,#30d158);--orange:light-dark(#c93400,#ff9f0a);--obg:light-dark(#fff4e5,#2e2010);--red:light-dark(#d70015,#ff453a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.wrap{max-width:760px;margin:0 auto;padding:28px max(4vw,16px) 64px}
+.app .wrap{padding-top:48px}.app .top{-webkit-app-region:drag;app-region:drag}.app .top button{-webkit-app-region:no-drag;app-region:no-drag}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font:700 clamp(32px,6vw,40px)/1.05 -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif;letter-spacing:-.02em;margin:0}
+.sub{color:var(--mute);font-size:14px;margin-top:4px;min-height:20px}
+.tb{display:flex;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;border:0;background:var(--card);font-size:14px;font-weight:600;color:var(--blue);box-shadow:0 0 0 1px var(--sep)}
+.pill svg{width:15px;height:15px}
+.seg{display:flex;gap:2px;padding:2px;background:light-dark(#e8e8ed,#1c1c1e);border-radius:10px;margin:22px 0 18px;overflow-x:auto}
+.seg button{flex:1 0 auto;min-height:34px;padding:0 14px;border:0;border-radius:8px;background:transparent;font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap}
+.seg button.on{background:light-dark(#fff,#636366);box-shadow:0 1px 3px rgba(0,0,0,.12)}.seg .plus{flex:0 0 auto;color:var(--blue);font-size:18px}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:22px}
+.tile{background:var(--card);border-radius:16px;padding:14px 16px}.tile b{display:block;font-size:22px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}.tile span{font-size:13px;color:var(--mute)}
+.tile.due b{color:var(--orange)}
+.hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:26px 4px 8px}
+h2{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:0}.lnk{border:0;background:none;color:var(--blue);font-size:15px;font-weight:500;padding:6px 0;min-height:36px}
+.card{background:var(--card);border-radius:16px;overflow:hidden}
+.prow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 16px;border-top:1px solid var(--sep)}.prow:first-child{border-top:0}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--fill);font-weight:600;font-size:15px;color:var(--mute)}
+.pn{font-weight:600}.ps{font-size:14px;color:var(--mute)}.ps .o{color:var(--orange);font-weight:600}
+.dots{display:flex;gap:5px;margin:6px 0 2px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--fill);box-shadow:inset 0 0 0 1px var(--sep)}.dots i.f{background:var(--blue);box-shadow:none}.dots.ok i.f{background:var(--green)}.dots.due i.f{background:var(--orange)}
+.pay{min-height:36px;padding:0 14px;border-radius:999px;border:0;background:var(--orange);color:#fff;font-weight:600;font-size:14px;white-space:nowrap}
+.pay.soft{background:var(--fill);color:var(--blue)}
+.hist{grid-column:2/4;font-size:13px;color:var(--mute)}.hist summary{cursor:pointer;color:var(--blue);list-style:none;padding:2px 0}.hist summary::-webkit-details-marker{display:none}
+.hist ul{margin:6px 0 0;padding:0;list-style:none}.hist li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-top:1px solid var(--sep)}
+.undo{border:0;background:none;color:var(--red);font-size:13px;padding:0}
+.lockc{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;color:var(--mute);font-size:15px}
+.mon{font-size:13px;font-weight:600;color:var(--mute);margin:18px 16px 6px;text-transform:capitalize}
+.lrow{display:grid;grid-template-columns:44px minmax(0,1fr) 14px;gap:14px;align-items:center;width:100%;padding:12px 16px;border:0;border-top:1px solid var(--sep);background:var(--card);text-align:left}
+.card .lrow:first-child{border-top:0}.lrow:hover{background:light-dark(#fafafa,#232325)}
+.ld{text-align:center;line-height:1.05}.ld b{display:block;font-size:22px;font-weight:700}.ld span{font-size:12px;color:var(--red);font-weight:600;text-transform:uppercase}
+.lt{font-weight:600}.lt span{font-weight:400;color:var(--mute)}.la{font-size:14px;color:var(--mute)}.la s{opacity:.55}.ln{font-size:14px;color:var(--ink);margin-top:2px;opacity:.85}
+.chev{width:8px;height:14px;color:var(--mute);opacity:.6}
+.empty{padding:22px 16px;color:var(--mute);text-align:center}
+.foot{margin-top:28px;font-size:12px;color:var(--mute);text-align:center}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.32);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;z-index:9;overflow:auto}
+.sh{background:var(--bg);border-radius:20px;width:min(460px,100%);max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.shh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;position:sticky;top:0;background:var(--bg);z-index:1}
+.shh h3{margin:0;font-size:17px;font-weight:600}.shh .lnk{font-weight:600}
+.shb{padding:0 16px 20px;display:grid;gap:18px}
+.lbl{font-size:13px;color:var(--mute);margin:0 4px 6px;text-transform:uppercase;letter-spacing:.02em}
+.grp{background:var(--card);border-radius:12px;overflow:hidden}
+.it{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 14px;border-top:1px solid var(--sep)}.grp>.it:first-child{border-top:0}
+.it .nm{flex:1}
+.it input:not([type=checkbox]),.it textarea{border:0;background:transparent;flex:1;font-size:16px;padding:8px 0;outline:none}
+.it textarea{resize:vertical;min-height:70px}
+.it .fee{flex:0 0 96px;text-align:right}
+.sw{width:51px;height:31px;border-radius:999px;border:0;background:light-dark(#e9e9eb,#39393d);position:relative;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}
+.sw[aria-checked=true]{background:#34c759}.sw[aria-checked=true]::after{transform:translateX(20px)}
+.chips{display:flex;gap:6px}.chips button{min-height:32px;padding:0 10px;border-radius:8px;border:0;background:var(--fill);color:var(--blue);font-size:13px;font-weight:600}
+.danger{width:100%;min-height:48px;border:0;border-radius:12px;background:var(--card);color:var(--red);font-size:16px}
+.danger.sure{background:var(--red);color:#fff;font-weight:600}
+.add{border:0;background:none;color:var(--blue);min-height:44px;padding:0 14px;text-align:left;width:100%;border-top:1px solid var(--sep)}
+.rm{border:0;background:none;color:var(--red);font-size:20px;width:32px;height:32px}
+.note{font-size:13px;color:var(--mute);margin:6px 4px 0}
+.pin{font-size:26px!important;letter-spacing:.4em;text-align:center}
+.err{color:var(--red);font-size:14px;margin:0 4px}
+.big{width:100%;min-height:50px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-size:16px;font-weight:600}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(max-width:560px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.sum .tile:last-child{grid-column:span 2}.ov{place-items:end center;padding:0}.sh{border-radius:20px 20px 0 0;max-height:92vh}}
+@media(prefers-reduced-motion:reduce){.sw,.sw::after{transition:none}}
+.fl{font-size:12px;min-height:0;padding:0}
+.auth{max-width:400px;padding-top:12vh}.auth h1{text-align:center}.auth .sub{text-align:center;margin-bottom:24px}
+.auth .grp{margin-bottom:14px}.auth .it input{width:100%}.auth .err{margin:0 4px 12px}
+.logo{display:block;width:72px;height:72px;margin:0 auto 18px;border-radius:17px;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.choice{display:grid;gap:10px;margin-top:8px}.ghost{width:100%;min-height:50px;border:0;border-radius:12px;background:var(--card);color:var(--blue);font-size:16px;font-weight:600}
+.filebtn{position:relative;overflow:hidden}.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.spin{width:28px;height:28px;border:3px solid var(--sep);border-top-color:var(--blue);border-radius:50%;margin:30vh auto 0;animation:sp 0.8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+
+.wrap{padding-left:max(4vw,16px,env(safe-area-inset-left));padding-right:max(4vw,16px,env(safe-area-inset-right));padding-top:max(28px,env(safe-area-inset-top))}
+</style></head><body><div id="app"><div class="spin" aria-label="Yükleniyor"></div></div>
+<script src="/supabase.min.js"></script>
+<script>
+{
+const SB_URL='https://dwgfkfejfqlmvsesjwmu.supabase.co';
+const SB_KEY='sb_publishable_Ff9yab2vtcg3U9zb5U0-Yw_YdgPKP9h';
+const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+const $=s=>document.querySelector(s);
+const app=$('#app');
+let S=null,user=null,ver=null,screen='loading',timer=null,saving=false,again=false,statusText='',authErr='',busy=false;
+let desk=null,canInstall=false,money=false;
+const ui={g:null,sheet:null,draft:null,err:'',del:false,undo:null};
+const ss=(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}};
+const sg=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}};
+money=sg('dd-open')==='1';
+try{ui.g=JSON.parse(localStorage.getItem('dd-ui2')||'{}').g||null}catch(e){}
+const saveUI=()=>{try{localStorage.setItem('dd-ui2',JSON.stringify({g:ui.g}))}catch(e){}};
+const setMoney=v=>{money=v;ss('dd-open',v?'1':null)};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tl=n=>new Intl.NumberFormat('tr-TR').format(Math.round(+n||0))+'\u00a0₺';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const D=s=>new Date(s+'T12:00:00');
+const ini=n=>String(n).trim().split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toLocaleUpperCase('tr-TR');
+async function hash(p){const s='ders-defteri:'+p;try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;for(const c of s)h=(h*33^c.charCodeAt(0))>>>0;return'f'+h.toString(16)}}
+
+/* ---------- data ---------- */
+const PK=g=>Math.max(1,Math.round(+g.pk||4));
+const grp=id=>S.groups.find(g=>g.id===id);
+const feeOf=(l,s)=>l.fee&&l.fee[s.id]!=null&&+l.fee[s.id]?+l.fee[s.id]:(+s.fee||0);
+const sLessons=(g,sid)=>S.lessons.filter(l=>l.g===g.id&&l.done!==false&&l.att.includes(sid)).sort((a,b)=>a.date.localeCompare(b.date));
+function pkgs(g,s){const ls=sLessons(g,s.id),n=PK(g),out=[];for(let i=0;i<ls.length;i+=n)out.push(ls.slice(i,i+n));
+  const paid=(s.pays||[]).length;
+  const P=out.map((c,i)=>({i,ls:c,full:c.length===n,amt:c.reduce((t,l)=>t+feeOf(l,s),0)+(n-c.length)*(+s.fee||0),paid:i<paid}));
+  for(let i=P.length;i<paid;i++)P.push({i,ls:[],full:false,amt:n*(+s.fee||0),paid:true});
+  return P}
+function info(g,s){const P=pkgs(g,s),n=PK(g),paidN=(s.pays||[]).length;
+  const due=P.filter(p=>p.full&&!p.paid);
+  let act=P.length&&!P[P.length-1].full?P[P.length-1]:{i:P.length,ls:[],full:false,amt:n*(+s.fee||0),paid:paidN>P.length};
+  const next=P[paidN]||act;
+  return{P,n,due,dueAmt:due.reduce((t,p)=>t+p.amt,0),act,accr:act.paid?0:act.ls.reduce((t,l)=>t+feeOf(l,s),0),next,paidN}}
+
+function migrate(X){
+  X.groups=X.groups||[];X.lessons=X.lessons||[];
+  for(const g of X.groups){if(!g.st){g.st=(g.students||[]).map(n=>({id:uid(),n:String(n),fee:+g.fee||0}));delete g.students;delete g.fee}if(!g.pk)g.pk=4}
+  for(const l of X.lessons){if(Array.isArray(l.paid)||(l.fee&&typeof l.fee==='object'))continue;
+    const g=X.groups.find(x=>x.id===l.g),st=g?g.st:[];
+    const ids=(l.att||[]).map(n=>{let s=st.find(x=>x.id===n||x.n===n);if(!s&&g){s={id:uid(),n:String(n),fee:0,gone:true};g.st.push(s)}return s&&s.id}).filter(Boolean);
+    const was=l.paid===true;l.att=ids;l.fee={};for(const id of ids){const s=st.find(x=>x.id===id);l.fee[id]=s?+s.fee||0:0}l.paid=was?[...ids]:[]}
+  for(const g of X.groups)for(const s of g.st){if(s.pays)continue;s.pays=[];
+    const ls=X.lessons.filter(l=>l.g===g.id&&l.done!==false&&l.att.includes(s.id)).sort((a,b)=>a.date.localeCompare(b.date));
+    for(let i=0;i<ls.length;i+=PK(g)){const c=ls.slice(i,i+PK(g));if(c.every(l=>Array.isArray(l.paid)&&l.paid.includes(s.id)))s.pays.push({d:c[c.length-1].date,a:c.reduce((t,l)=>t+feeOf(l,s),0)});else break}}
+  for(const l of X.lessons){delete l.paid;l.done=l.done!==false}
+  return X}
+
+/* ---------- saving (Supabase) ---------- */
+function setStatus(t){statusText=t;const el=$('#status');if(el)el.textContent=t}
+function save(){render();setStatus('Kaydediliyor…');clearTimeout(timer);timer=setTimeout(flush,ui.sheet?2500:800)}
+async function flush(){clearTimeout(timer);timer=null;if(!user||!S)return;if(saving){again=true;return}saving=true;
+  try{const now=new Date().toISOString();let r;
+    if(ver){r=await sb.from('defter').update({data:S,updated_at:now}).eq('user_id',user.id).eq('updated_at',ver).select('updated_at');
+      if(r.error)throw r.error;
+      if(!r.data||!r.data.length){saving=false;again=false;await load();setStatus('Başka bir cihazda değişiklik yapılmıştı. Güncel veriler yüklendi, son değişikliğini tekrar yap.');return}}
+    else{r=await sb.from('defter').upsert({user_id:user.id,data:S,updated_at:now}).select('updated_at');if(r.error)throw r.error}
+    ver=r.data[0].updated_at;setStatus('Kaydedildi');try{localStorage.setItem('dd-cache',JSON.stringify(S))}catch(e){}}
+  catch(e){setStatus('Kaydedilemedi, bağlantı bekleniyor…');timer=setTimeout(flush,5000)}
+  saving=false;if(again){again=false;flush()}}
+async function load(){if(!user)return;
+  const r=await sb.from('defter').select('data,updated_at').eq('user_id',user.id).maybeSingle();
+  if(r.error){statusText='Veriler alınamadı: '+(r.error.message||'');if(!S){screen='error'}render();return}
+  if(!r.data){S=null;ver=null;screen='import';render();return}
+  S=migrate(r.data.data||{});ver=r.data.updated_at;screen='app';render()}
+const refresh=()=>{if(user&&screen==='app'&&!timer&&!saving&&!ui.sheet)load()};
+window.addEventListener('focus',refresh);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh();else if(timer)flush()});
+window.addEventListener('beforeunload',e=>{if(timer||saving){flush();e.preventDefault();e.returnValue=''}});
+function exportJSON(){if(!S)return;const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download='ders-defteri-yedek-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+
+/* ---------- login / import screens ---------- */
+function renderOther(){
+  if(screen==='loading'){app.innerHTML='<div class="spin" aria-label="Yükleniyor"></div>';return}
+  if(screen==='login'){app.innerHTML=`<div class="wrap auth"><img class="logo" src="/apple-touch-icon.png" alt=""><h1>Ders Defteri</h1><p class="sub">Devam etmek için giriş yap</p>
+    <form id="login"><div class="grp"><div class="it"><input name="email" type="email" autocomplete="username" placeholder="E-posta" aria-label="E-posta" required></div><div class="it"><input name="pw" type="password" autocomplete="current-password" placeholder="Şifre" aria-label="Şifre" required></div></div>
+    ${authErr?`<p class="err" role="alert">${esc(authErr)}</p>`:''}<button class="big" type="submit" ${busy?'disabled':''}>${busy?'Giriş yapılıyor…':'Giriş yap'}</button></form></div>`;
+    const n=$('#login input');if(n)n.focus();return}
+  if(screen==='import'){app.innerHTML=`<div class="wrap auth"><img class="logo" src="/apple-touch-icon.png" alt=""><h1>Hoş geldin</h1><p class="sub">Defterin henüz boş. Eski verilerini aktarabilir ya da boş başlayabilirsin.</p>
+    <div class="choice"><label class="big filebtn" style="display:grid;place-items:center">Yedek dosyasını seç (.json)<input type="file" id="imp" accept=".json,application/json"></label>
+    <button class="ghost" data-act="fresh">Boş defterle başla</button></div>${authErr?`<p class="err" role="alert" style="margin-top:12px">${esc(authErr)}</p>`:''}
+    <p class="foot"><button class="lnk fl" data-act="logout">Çıkış yap</button></p></div>`;return}
+  app.innerHTML=`<div class="wrap auth"><h1>Ders Defteri</h1><p class="sub">${esc(statusText||'Bir sorun oluştu.')}</p><button class="big" data-act="retry">Tekrar dene</button></div>`}
+
+app.addEventListener('submit',async e=>{if(e.target.id!=='login')return;e.preventDefault();const f=e.target.elements;busy=true;authErr='';render();
+  const r=await sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.pw.value});busy=false;
+  if(r.error){authErr=/invalid/i.test(r.error.message)?'E-posta ya da şifre yanlış.':r.error.message;render()}});
+app.addEventListener('change',async e=>{if(e.target.id!=='imp')return;const file=e.target.files[0];if(!file)return;
+  try{const X=JSON.parse(await file.text());if(!X||!Array.isArray(X.groups))throw 0;S=migrate(X);ver=null;screen='app';save()}
+  catch(_){authErr='Bu dosya okunamadı. Ders Defteri yedek dosyasını seçtiğinden emin ol.';render()}});
+app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||screen==='app')return;const a=b.dataset.act;
+  if(a==='fresh'){S={groups:[],lessons:[]};ver=null;screen='app';save()}
+  else if(a==='logout')sb.auth.signOut();
+  else if(a==='retry'){screen='loading';render();load()}});
+
+/* ---------- views ---------- */
+const I={lock:'<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2h.5A1.5 1.5 0 0 1 13.5 8.5v5A1.5 1.5 0 0 1 12 15H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 7Zm1.5 0h4V5a2 2 0 0 0-4 0Z"/></svg>',
+ open:'<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M11.5 1A3.5 3.5 0 0 0 8 4.5V7H4a1.5 1.5 0 0 0-1.5 1.5v5A1.5 1.5 0 0 0 4 15h8a1.5 1.5 0 0 0 1.5-1.5v-5A1.5 1.5 0 0 0 12 7H9.5V4.5a2 2 0 0 1 4 0V6H15V4.5A3.5 3.5 0 0 0 11.5 1Z"/></svg>',
+ chev:'<svg class="chev" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1 1 6 6-6 6"/></svg>'};
+
+function stats(){const m=today().slice(0,7);let due=0,dueN=0,accr=0,month=0;
+  for(const g of S.groups)for(const s of g.st){if(s.gone&&!sLessons(g,s.id).length)continue;const f=info(g,s);due+=f.dueAmt;if(f.dueAmt)dueN++;accr+=f.accr;for(const p of s.pays||[])if(String(p.d).startsWith(m))month+=+p.a||0}
+  return{due,dueN,accr,month}}
+
+function payRow(g,s){const f=info(g,s),n=f.n,a=f.act,cnt=a.ls.length,dc=f.due.length?n:cnt;
+  const state=f.due.length?'due':(a.paid?'ok':'');
+  const dots=`<div class="dots ${state}" aria-label="${dc}/${n} ders">${Array.from({length:n},(_,i)=>`<i class="${i<dc?'f':''}"></i>`).join('')}</div>`;
+  let line,btn='';
+  if(f.due.length){line=`<span class="o">Ödeme zamanı · ${tl(f.dueAmt)}</span>${f.due.length>1?` (${f.due.length} paket)`:''}`;btn=`<button class="pay" data-act="pay" data-g="${esc(g.id)}" data-s="${esc(s.id)}">Alındı</button>`}
+  else if(a.paid)line=`Peşin ödendi · ${cnt}/${n} ders`;
+  else{line=`${cnt}/${n} ders${f.accr?' · '+tl(f.accr)+' birikti':''}`;if(cnt)btn=`<button class="pay soft" data-act="pay" data-g="${esc(g.id)}" data-s="${esc(s.id)}">Peşin alındı</button>`}
+  const pays=s.pays||[];
+  const hist=pays.length?`<details class="hist" ${ui.undo===s.id?'open':''}><summary>${pays.length} paket ödendi · geçmiş</summary><ul>${pays.map((p,i)=>`<li><span>${esc(D(p.d).toLocaleDateString('tr-TR',{day:'numeric',month:'long'}))}</span><span>${tl(p.a)}${i===pays.length-1?` · <button class="undo" data-act="undo" data-g="${esc(g.id)}" data-s="${esc(s.id)}">${ui.undo===s.id?'Emin misin?':'Geri al'}</button>`:''}</span></li>`).reverse().join('')}</ul></details>`:'';
+  return `<div class="prow"><div class="av">${esc(ini(s.n))}</div><div><div class="pn">${esc(s.n)}</div>${dots}<div class="ps">${line}</div></div><div>${btn}</div>${hist}</div>`}
+
+function lessonsHTML(g){
+  const ls=S.lessons.filter(l=>l.g===g.id).sort((a,b)=>b.date.localeCompare(a.date));
+  if(!ls.length)return '<div class="card"><p class="empty">Henüz ders yok. “+ Ders ekle” ile başla.</p></div>';
+  let out='',cur='',buf='';
+  for(const l of ls){const m=D(l.date).toLocaleDateString('tr-TR',{month:'long',year:'numeric'});
+    if(m!==cur){if(buf)out+=`<div class="card">${buf}</div>`;out+=`<div class="mon">${esc(m)}</div>`;cur=m;buf=''}
+    const d=D(l.date),shown=g.st.filter(s=>!s.gone||l.att.includes(s.id));
+    const names=shown.map(s=>l.att.includes(s.id)?esc(s.n):`<s>${esc(s.n)}</s>`).join(', ');
+    buf+=`<button class="lrow" data-act="lesson" data-l="${esc(l.id)}"><div class="ld"><b>${d.getDate()}</b><span>${esc(d.toLocaleDateString('tr-TR',{month:'short'}))}</span></div>
+     <div><div class="lt">${esc(d.toLocaleDateString('tr-TR',{weekday:'long'}))} <span>· ${l.att.length}/${shown.length||0} öğrenci</span></div><div class="la">${names||'Öğrenci yok'}</div>${l.note?`<div class="ln">${esc(l.note)}</div>`:''}</div>${I.chev}</button>`}
+  return out+`<div class="card">${buf}</div>`}
+
+function main(){
+  if(!S.groups.length)return '<div class="card"><p class="empty">Henüz grup yok. Üstteki “+” ile grup ya da birebir öğrenci ekle.</p></div>';
+  const g=grp(ui.g)||S.groups[0];ui.g=g.id;const act=g.st.filter(s=>!s.gone),st=stats();
+  return `${money?`<div class="sum"><div class="tile ${st.due?'due':''}"><b>${tl(st.due)}</b><span>${st.dueN?st.dueN+' kişiden ödeme zamanı':'Ödeme zamanı gelen yok'}</span></div>
+     <div class="tile"><b>${tl(st.accr)}</b><span>Devam eden paketlerde biriken</span></div>
+     <div class="tile"><b>${tl(st.month)}</b><span>${esc(new Date().toLocaleDateString('tr-TR',{month:'long'}))} ayında alınan</span></div></div>`:''}
+   <div class="hd"><h2>Ödemeler</h2>${money?`<span class="ps">${PK(g)} derste bir</span>`:''}</div>
+   <div class="card">${money?(act.length?act.map(s=>payRow(g,s)).join(''):'<p class="empty">Bu grupta öğrenci yok.</p>'):`<div class="lockc"><span>Ücretler ve ödemeler gizli</span><button class="pill" data-act="unlock">${I.lock} Kodu gir</button></div>`}</div>
+   <div class="hd"><h2>Dersler</h2><span><button class="lnk" data-act="editgroup">Düzenle</button> &nbsp; <button class="lnk" data-act="add">+ Ders ekle</button></span></div>
+   ${lessonsHTML(g)}`}
+
+function sheetHTML(){const sh=ui.sheet;if(!sh)return'';
+  if(sh.t==='pin'||sh.t==='setpin'){const set=sh.t==='setpin';
+    return `<div class="ov" data-act="close"><form class="sh" id="pform"><div class="shh"><button type="button" class="lnk" data-act="close">Vazgeç</button><h3>${set?(S.pin?'Kodu değiştir':'Kod belirle'):'Ücretleri göster'}</h3><span style="width:52px"></span></div><div class="shb">
+     ${set?`<p class="note">En az 4 haneli bir kod seç. Ücretler bu kod girilmeden görünmez.</p><div class="grp"><div class="it"><input class="pin" name="a" type="password" inputmode="numeric" autocomplete="new-password" placeholder="Yeni kod" aria-label="Yeni kod"></div><div class="it"><input class="pin" name="b" type="password" inputmode="numeric" autocomplete="new-password" placeholder="Tekrar" aria-label="Kodu tekrar yaz"></div></div>`
+     :`<div class="grp"><div class="it"><input class="pin" name="a" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Kod" aria-label="Kod"></div></div>`}
+     ${ui.err?`<p class="err" role="alert">${esc(ui.err)}</p>`:''}<button class="big" type="submit">${set?'Kaydet':'Aç'}</button></div></form></div>`}
+  if(sh.t==='lesson'){const l=S.lessons.find(x=>x.id===sh.id),g=l&&grp(l.g);if(!l||!g){ui.sheet=null;return''}
+    const shown=g.st.filter(s=>!s.gone||l.att.includes(s.id));
+    return `<div class="ov" data-act="close"><div class="sh" role="dialog" aria-label="Ders"><div class="shh"><span style="width:52px"></span><h3>${esc(g.name)}</h3><button class="lnk" data-act="close">Bitti</button></div><div class="shb">
+     <div><p class="lbl">Tarih</p><div class="grp"><div class="it"><input type="date" class="dtv" value="${esc(l.date)}" aria-label="Ders tarihi"><span class="chips"><button data-act="dshift" data-d="-7">−1 hafta</button><button data-act="dshift" data-d="7">+1 hafta</button></span></div></div></div>
+     <div><p class="lbl">Gelenler</p><div class="grp">${shown.map(s=>{const on=l.att.includes(s.id);return `<div class="it"><span class="nm">${esc(s.n)}</span>${money&&on?`<input class="fee" type="number" min="0" step="any" inputmode="decimal" data-fee="${esc(s.id)}" value="${feeOf(l,s)||''}" placeholder="₺" aria-label="${esc(s.n)} bu ders ücreti">`:''}<button class="sw" role="switch" aria-checked="${on}" aria-label="${esc(s.n)} geldi" data-act="att" data-s="${esc(s.id)}"></button></div>`}).join('')||'<div class="it"><span class="nm" style="color:var(--mute)">Grupta öğrenci yok</span></div>'}</div>${money?'<p class="note">Ücret alanı yalnızca bu dersi değiştirir.</p>':''}</div>
+     <div><p class="lbl">Not</p><div class="grp"><div class="it"><textarea class="nt" placeholder="Konu, ödev…" aria-label="Not">${esc(l.note)}</textarea></div></div></div>
+     <button class="danger ${ui.del?'sure':''}" data-act="dellesson">${ui.del?'Emin misin? Ders silinecek':'Dersi sil'}</button></div></div></div>`}
+  if(sh.t==='group'){const d=ui.draft,isNew=sh.id==='new';
+    return `<div class="ov" data-act="close"><div class="sh" role="dialog" aria-label="Grup"><div class="shh"><button class="lnk" data-act="close">Vazgeç</button><h3>${isNew?'Yeni grup':'Grubu düzenle'}</h3><button class="lnk" data-act="savegroup">Kaydet</button></div><div class="shb">
+     <div><p class="lbl">Grup adı</p><div class="grp"><div class="it"><input data-k="name" value="${esc(d.name)}" placeholder="ör. İkizler ya da Ali (birebir)" aria-label="Grup adı"></div></div></div>
+     <div><p class="lbl">Öğrenciler${money?' · ders başı ücret':''}</p><div class="grp">${d.st.map((s,i)=>s.gone?'':`<div class="it"><input data-i="${i}" data-k="n" value="${esc(s.n)}" placeholder="Ad" aria-label="Öğrenci adı">${money?`<input class="fee" data-i="${i}" data-k="fee" type="number" min="0" step="any" inputmode="decimal" value="${+s.fee?esc(s.fee):''}" placeholder="₺" aria-label="Ders başı ücret">`:''}<button class="rm" data-act="rmst" data-i="${i}" aria-label="Çıkar">−</button></div>`).join('')}<button class="add" data-act="addst">+ Öğrenci ekle</button></div>
+     ${money?'<p class="note">Ücret değişirse sonraki derslere yazılır. Ücreti girilmemiş eski dersler de bu ücreti alır.</p>':'<p class="note">Ücretleri görmek ve değiştirmek için önce kodu gir.</p>'}</div>
+     <div><p class="lbl">Ödeme</p><div class="grp"><div class="it"><span class="nm">Kaç derste bir ödeme alınır</span><input class="fee" data-k="pk" type="number" min="1" max="20" inputmode="numeric" value="${esc(d.pk)}" aria-label="Kaç derste bir ödeme"></div></div></div>
+     ${isNew?'':`<button class="danger ${ui.del?'sure':''}" data-act="delgroup">${ui.del?'Emin misin? Tüm dersleri silinecek':'Grubu sil'}</button>`}</div></div></div>`}
+  return''}
+
+function render(){
+  if(screen!=='app')return renderOther();
+  const y=window.scrollY;
+  app.innerHTML=`<div class="wrap"><div class="top"><div><h1>Ders Defteri</h1><div class="sub" id="status" aria-live="polite">${esc(statusText)}</div></div>
+    <div class="tb">${canInstall?'<button class="pill" data-act="install">Mac uygulaması olarak kur</button>':''}${S.pin||money?`<button class="pill" data-act="${money?'lock':'unlock'}">${money?I.open+' Kilitle':I.lock+' Ücretler'}</button>`:`<button class="pill" data-act="unlock">${I.lock} Ücretler</button>`}</div></div>
+   <nav class="seg" aria-label="Gruplar">${S.groups.map(g=>`<button class="${(ui.g||S.groups[0].id)===g.id?'on':''}" data-act="pick" data-g="${esc(g.id)}">${esc(g.name)}</button>`).join('')}<button class="plus" data-act="newgroup" aria-label="Yeni grup">+</button></nav>
+   ${main()}
+   <p class="foot">Değişiklikler otomatik kaydedilir · <button class="lnk fl" data-act="export">Yedek indir</button>${money?' · <button class="lnk fl" data-act="setpin">Kodu değiştir</button>':''} · <button class="lnk fl" data-act="logout">Çıkış yap</button></p></div>${sheetHTML()}`;
+  if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y)}
+
+/* ---------- actions ---------- */
+function openSheet(s){ui.sheet=s;ui.err='';ui.del=false;render();saveUI();const n=$('.sh input:not([type=date])');if(n&&s.t!=='lesson')n.focus()}
+function closeSheet(){ui.sheet=null;ui.draft=null;ui.del=false;ui.err='';saveUI();render();if(timer)flush()}
+function saveGroup(){const d=ui.draft,name=d.name.trim();if(!name){const n=$('[data-k=name]');if(n)n.focus();return}
+  const st=d.st.map(s=>({...s,n:String(s.n).trim(),fee:Math.max(0,+s.fee||0),pays:s.pays||[]})).filter(s=>s.n||s.gone);
+  const pk=Math.min(20,Math.max(1,Math.round(+d.pk||4)));let g;
+  if(ui.sheet.id==='new'){g={id:uid(),name,st,pk};S.groups.push(g);ui.g=g.id}else{g=grp(ui.sheet.id);Object.assign(g,{name,st,pk})}
+  for(const l of S.lessons)if(l.g===g.id)for(const id of l.att){const s=g.st.find(x=>x.id===id);l.fee=l.fee||{};if(s&&s.fee&&!(+l.fee[id]))l.fee[id]=s.fee}
+  ui.sheet=null;ui.draft=null;saveUI();save()}
+
+app.addEventListener('click',e=>{
+  if(screen!=='app')return;const b=e.target.closest('[data-act]');if(!b)return;
+  if(b.classList.contains('ov')&&e.target!==b)return;
+  const a=b.dataset.act,g=b.dataset.g&&grp(b.dataset.g),s=g&&g.st.find(x=>x.id===b.dataset.s);
+  const l=ui.sheet&&ui.sheet.t==='lesson'&&S.lessons.find(x=>x.id===ui.sheet.id);
+  if(a!=='undo')ui.undo=null;
+  if(a==='pick'){ui.g=b.dataset.g;saveUI();render()}
+  else if(a==='lesson')openSheet({t:'lesson',id:b.dataset.l});
+  else if(a==='close')closeSheet();
+  else if(a==='add'){const gg=grp(ui.g);if(!gg)return;const act=gg.st.filter(x=>!x.gone),fee={};act.forEach(x=>fee[x.id]=+x.fee||0);
+    const nl={id:uid(),g:gg.id,date:today(),att:act.map(x=>x.id),done:true,fee,note:''};S.lessons.push(nl);ui.sheet={t:'lesson',id:nl.id};saveUI();save()}
+  else if(a==='att'&&l){const gg=grp(l.g),id=b.dataset.s,i=l.att.indexOf(id);if(i<0){l.att.push(id);l.fee=l.fee||{};const st=gg.st.find(x=>x.id===id);if(st&&!(+l.fee[id]))l.fee[id]=+st.fee||0}else l.att.splice(i,1);save()}
+  else if(a==='dshift'&&l){const d=new Date(l.date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+(+b.dataset.d||0));l.date=d.toISOString().slice(0,10);save()}
+  else if(a==='dellesson'&&l){if(ui.del){S.lessons=S.lessons.filter(x=>x!==l);ui.sheet=null;ui.del=false;saveUI();save()}else{ui.del=true;render()}}
+  else if(a==='pay'&&s&&money){const f=info(g,s),p=f.P[f.paidN];s.pays=s.pays||[];s.pays.push({d:today(),a:p?p.amt:f.n*(+s.fee||0)});save()}
+  else if(a==='undo'&&s&&money){if(ui.undo===s.id){s.pays.pop();ui.undo=null;save()}else{ui.undo=s.id;render()}}
+  else if(a==='editgroup'||a==='newgroup'){const gg=a==='editgroup'&&grp(ui.g);
+    ui.draft=gg?{name:gg.name,pk:PK(gg),st:gg.st.map(x=>({...x}))}:{name:'',pk:4,st:[{id:uid(),n:'',fee:'',pays:[]}]};openSheet({t:'group',id:gg?gg.id:'new'})}
+  else if(a==='addst'){ui.draft.st.push({id:uid(),n:'',fee:'',pays:[]});render();const ins=document.querySelectorAll('.sh [data-k=n]');if(ins.length)ins[ins.length-1].focus()}
+  else if(a==='rmst'){const i=+b.dataset.i,x=ui.draft.st[i];S.lessons.some(q=>q.att.includes(x.id))||(x.pays||[]).length?x.gone=true:ui.draft.st.splice(i,1);render()}
+  else if(a==='savegroup')saveGroup();
+  else if(a==='delgroup'){if(ui.del){const id=ui.sheet.id;S.lessons=S.lessons.filter(x=>x.g!==id);S.groups=S.groups.filter(x=>x.id!==id);ui.g=null;ui.sheet=null;ui.draft=null;ui.del=false;saveUI();save()}else{ui.del=true;render()}}
+  else if(a==='unlock')openSheet({t:S.pin?'pin':'setpin'});
+  else if(a==='setpin'&&money)openSheet({t:'setpin'});
+  else if(a==='lock'){setMoney(false);render()}
+  else if(a==='export')exportJSON();
+  else if(a==='logout'){sb.auth.signOut()}
+  else if(a==='install'&&desk){desk.install.request().then(r=>{if(r==='installed'){canInstall=false;render()}}).catch(()=>{})}
+});
+app.addEventListener('submit',async e=>{if(screen!=='app'||e.target.id!=='pform')return;e.preventDefault();
+  const f=e.target.elements,a=f.a.value.trim();
+  if(ui.sheet.t==='setpin'){const b=f.b.value.trim();if(a.length<4){ui.err='Kod en az 4 haneli olmalı.';render();return}if(a!==b){ui.err='İki kod aynı değil.';render();return}
+    S.pin=await hash(a);setMoney(true);ui.sheet=null;ui.err='';save();return}
+  if(await hash(a)===S.pin){setMoney(true);ui.sheet=null;ui.err='';render()}else{ui.err='Kod yanlış.';render();const n=$('#pform input');if(n)n.focus()}});
+app.addEventListener('input',e=>{const t=e.target,d=ui.draft;if(!d||!ui.sheet||ui.sheet.t!=='group')return;
+  if(t.dataset.i!=null)d.st[+t.dataset.i][t.dataset.k]=t.value;else if(t.dataset.k)d[t.dataset.k]=t.value});
+app.addEventListener('change',e=>{if(screen!=='app')return;const t=e.target,l=ui.sheet&&ui.sheet.t==='lesson'&&S.lessons.find(x=>x.id===ui.sheet.id);if(!l)return;
+  if(t.classList.contains('dtv')&&t.value)l.date=t.value;
+  else if(t.classList.contains('nt'))l.note=t.value.slice(0,300);
+  else if(t.dataset.fee&&money){l.fee=l.fee||{};l.fee[t.dataset.fee]=Math.max(0,+t.value||0)}
+  else return;save()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.sheet)closeSheet()});
+
+/* ---------- start ---------- */
+sb.auth.onAuthStateChange((ev,session)=>{const u=session&&session.user;
+  if(!u){user=null;S=null;ver=null;screen='login';setMoney(false);render();return}
+  if(user&&user.id===u.id)return;user=u;screen='loading';render();setTimeout(load,0)});
+}
+</script></body></html>
